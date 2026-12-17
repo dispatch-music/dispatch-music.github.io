@@ -712,4 +712,112 @@
       barDownload.textContent = t("download");
       barPlay.setAttribute("aria-label", t("playPauseLabel"));
       prevBtn.setAttribute("aria-label", t("prevLabel"));
- 
+      nextBtn.setAttribute("aria-label", t("nextLabel"));
+      seek.setAttribute("aria-label", t("seekLabel"));
+
+      if (currentIndex === -1) {
+        npTitle.textContent = t("selectTrack");
+      }
+
+      renderTracks();
+    }
+
+    function updateUIState() {
+      const playing = !audio.paused && currentIndex !== -1;
+      equalizerEl.classList.toggle("playing", playing);
+      barPlay.textContent = playing ? "❚❚" : "▶";
+
+      if (currentIndex !== -1) {
+        const track = TRACKS[currentIndex];
+        npTitle.textContent = track.title;
+        npArtist.textContent = track.artist;
+        barDownload.href = track.audio;
+        barDownload.setAttribute("download", "");
+      }
+
+      renderTracks();
+    }
+
+    function toggleTrack(idx) {
+      if (idx === currentIndex) {
+        if (audio.paused) {
+          audio.play().catch(() => showToast(t("trackError")));
+        } else {
+          audio.pause();
+        }
+        return;
+      }
+
+      currentIndex = idx;
+      audio.src = TRACKS[idx].audio;
+      audio.play().catch(() => showToast(t("trackError")));
+      updateUIState();
+    }
+
+    barPlay.addEventListener("click", () => {
+      if (currentIndex === -1 && TRACKS.length > 0) {
+        toggleTrack(0);
+      } else if (!audio.paused) {
+        audio.pause();
+      } else {
+        audio.play().catch(() => showToast(t("trackError")));
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (TRACKS.length === 0) return;
+      const nextIdx = currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1;
+      toggleTrack(nextIdx);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (TRACKS.length === 0) return;
+      const nextIdx = currentIndex === -1 || currentIndex + 1 >= TRACKS.length ? 0 : currentIndex + 1;
+      toggleTrack(nextIdx);
+    });
+
+    audio.addEventListener("play", updateUIState);
+    audio.addEventListener("pause", updateUIState);
+    audio.addEventListener("error", () => {
+      if (currentIndex !== -1) showToast(t("trackError"));
+    });
+    audio.addEventListener("ended", () => {
+      if (currentIndex + 1 < TRACKS.length) {
+        toggleTrack(currentIndex + 1);
+      } else {
+        updateUIState();
+      }
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (isSeeking || !Number.isFinite(audio.duration)) return;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+      seek.value = (audio.currentTime / audio.duration) * 100;
+    });
+
+    seek.addEventListener("input", () => {
+      isSeeking = true;
+      if (Number.isFinite(audio.duration)) {
+        currentTimeEl.textContent = formatTime((seek.value / 100) * audio.duration);
+      }
+    });
+
+    seek.addEventListener("change", () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (seek.value / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
+
+    langEnBtn.addEventListener("click", () => applyLanguage("en"));
+    langRuBtn.addEventListener("click", () => applyLanguage("ru"));
+
+    renderSocials();
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
