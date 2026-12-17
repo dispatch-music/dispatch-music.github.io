@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISPATCH — Музыкальный архив</title>
+  <!-- Подключаем современный шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       ЦВЕТОВАЯ ПАЛИТРА И ПЕРЕМЕННЫЕ (Тёмный неон / Киберпанк / Дарк-поп)
+       ===================================================================== */
+    :root {
+      --bg-deep: #050508;
+      --surface: rgba(14, 14, 24, 0.58);
+      --surface-hover: rgba(24, 24, 40, 0.75);
+      --surface-strong: rgba(10, 10, 18, 0.84);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(168, 85, 247, 0.45);
+      --text: #f6f6fb;
+      --muted: #9a9ab4;
+      --neon-red: #ff2a55;
+      --neon-blue: #00a8ff;
+      --neon-purple: #a855f7;
+      --neon-cyan: #22d3ee;
+      --neon-magenta: #ec4899;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 132px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       АТМОСФЕРНЫЙ ФОН: СФЕРЫ, СЕТКА И ЛЁГКИЙ ШУМ
+       ===================================================================== */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.42;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 580px;
+      max-height: 580px;
+      background: radial-gradient(circle, var(--neon-red) 0%, transparent 70%);
+      opacity: 0.34;
+      top: -12%;
+      left: -10%;
+    }
+
+    .orb-2 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 520px;
+      max-height: 520px;
+      background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);
+      opacity: 0.36;
+      top: 10%;
+      right: -12%;
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .orb-3 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 480px;
+      max-height: 480px;
+      background: radial-gradient(circle, var(--neon-purple) 0%, transparent 70%);
+      bottom: -15%;
+      left: 30%;
+      opacity: 0.24;
+      animation-delay: -11s;
+      animation-duration: 25s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, 28px) scale(1.08); }
+      100% { transform: translate(-25px, -18px) scale(0.95); }
+    }
+
+    /* Тонкая кибер-сетка поверх сфер */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 85%);
+    }
+
+    /* =====================================================================
+       КОНТЕЙНЕР И HERO-ШАПКА
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 44px 20px 32px;
+    }
+
+    .hero {
+      position: relative;
+      padding: 40px 28px 34px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(16, 16, 28, 0.76), rgba(8, 8, 15, 0.62));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 34px;
+      overflow: hidden;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 42, 85, 0.14), transparent 42%),
+        radial-gradient(circle at 78% 18%, rgba(0, 168, 255, 0.15), transparent 42%);
+      pointer-events: none;
+    }
+
+    /* Аватарка с красно-синим свечением под мигалки */
+    .avatar-ring {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, var(--neon-red), #1b1b29 50%, var(--neon-blue));
+      box-shadow:
+        -12px 0 32px rgba(255, 42, 85, 0.42),
+        12px 0 32px rgba(0, 168, 255, 0.42);
+      margin-bottom: 18px;
+      animation: sirenPulse 3.6s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    @keyframes sirenPulse {
+      0% {
+        box-shadow:
+          -14px 0 36px rgba(255, 42, 85, 0.56),
+          10px 0 24px rgba(0, 168, 255, 0.28);
+      }
+      100% {
+        box-shadow:
+          -10px 0 24px rgba(255, 42, 85, 0.28),
+          14px 0 36px rgba(0, 168, 255, 0.56);
+      }
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      background-color: #0b0b12;
+      border: 2px solid rgba(5, 5, 8, 0.85);
+    }
+
+    .logo {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      line-height: 1.05;
+      text-transform: uppercase;
+      padding-left: 0.2em; /* компенсирует letter-spacing для идеального центра */
+      background: linear-gradient(90deg, #ffffff 15%, #e2e8f0 50%, #bae6fd 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(0, 168, 255, 0.22));
+    }
+
+    /* Компактное описание в два раза меньше по шрифту */
+    .hero-desc {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+
+    /* Ряд кнопок соцсетей под именем */
+    .social-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(0, 168, 255, 0.55);
+      box-shadow: 0 0 20px rgba(0, 168, 255, 0.22);
+    }
+
+    .social-btn.social-red:hover {
+      border-color: rgba(255, 42, 85, 0.6);
+      box-shadow: 0 0 20px rgba(255, 42, 85, 0.25);
+    }
+
+    .social-icon {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Живой визуализатор внизу Hero */
+    .viz-card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 44px;
+      padding: 8px 14px;
+      margin-top: 22px;
+      border-radius: 14px;
+      background: rgba(5, 5, 10, 0.52);
+      border: 1px solid var(--border);
+    }
+
+    .viz-bar {
+      width: 4px;
+      height: 10px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--neon-blue), var(--neon-purple), var(--neon-red));
+      opacity: 0.55;
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+
+    .viz-card.playing .viz-bar {
+      opacity: 1;
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes eqBounce {
+      0% { height: 8px; }
+      100% { height: 34px; }
+    }
+
+    /* Разная задержка и скорость полосок для живого ритма */
+    .viz-bar:nth-child(1) { animation-duration: 0.55s; }
+    .viz-bar:nth-child(2) { animation-duration: 0.85s; animation-delay: -0.2s; }
+    .viz-bar:nth-child(3) { animation-duration: 0.62s; animation-delay: -0.4s; }
+    .viz-bar:nth-child(4) { animation-duration: 0.95s; animation-delay: -0.1s; }
+    .viz-bar:nth-child(5) { animation-duration: 0.58s; animation-delay: -0.35s; }
+    .viz-bar:nth-child(6) { animation-duration: 0.78s; animation-delay: -0.5s; }
+    .viz-bar:nth-child(7) { animation-duration: 0.66s; animation-delay: -0.15s; }
+    .viz-bar:nth-child(8) { animation-duration: 0.90s; animation-delay: -0.3s; }
+    .viz-bar:nth-child(9) { animation-duration: 0.60s; animation-delay: -0.45s; }
+
+    /* =====================================================================
+       СЕКЦИЯ ТРЕКОВ И КАРТОЧКИ
+       ===================================================================== */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .track-count {
+      font-size: 0.82rem;
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    .tracklist {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .track-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 78px 1fr auto auto;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .track-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .track-card.active {
+      border-color: var(--border-glow);
+      box-shadow:
+        0 10px 35px rgba(168, 85, 247, 0.16),
+        inset 0 0 24px rgba(168, 85, 247, 0.06);
+    }
+
+    /* Процедурные CSS-обложки для треков */
+    .cover-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .cover-art {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.35s ease;
+    }
+
+    .track-card:hover .cover-art {
+      transform: scale(1.06);
+    }
+
+    /* Уникальные процедурные градиенты + паттерны */
+    .cover-velvet {
+      background:
+        radial-gradient(circle at 28% 28%, rgba(236, 72, 153, 0.85), transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(168, 85, 247, 0.9), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 10px),
+        #1a0924;
+    }
+
+    .cover-brakes {
+      background:
+        radial-gradient(circle at 20% 80%, rgba(244, 63, 94, 0.85), transparent 55%),
+        radial-gradient(circle at 80% 25%, rgba(34, 211, 238, 0.78), transparent 55%),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 3px, transparent 3px 9px),
+        #0b0e18;
+    }
+
+    .cover-pixels {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(34, 211, 238, 0.9), transparent 55%),
+        radial-gradient(circle at 25% 85%, rgba(168, 85, 247, 0.85), transparent 55%),
+        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px),
+        #0a1026;
+      background-size: auto, auto, 12px 12px, 12px 12px, auto;
+    }
+
+    /* Оверлей Play поверх обложки */
+    .cover-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 5, 10, 0.35);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .track-card:hover .cover-overlay,
+    .track-card.active .cover-overlay {
+      opacity: 1;
+    }
+
+    .play-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      color: #050508;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .play-circle:hover {
+      transform: scale(1.08);
+    }
+
+    .play-circle svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .track-info {
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+    }
+
+    .genre-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #cffafe;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+
+    .track-duration {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-play-btn {
+      display: none;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .download-btn:hover {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .download-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Уведомление-тост (вместо alert) */
+    .toast {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      z-index: 60;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(16, 16, 28, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--text);
+      font-size: 0.86rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       НИЖНИЙ ФИКСИРОВАННЫЙ ПЛЕЕР (Glassmorphism)
+       ===================================================================== */
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--surface-strong);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55);
+      padding: 12px 20px;
+    }
+
+    .player-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 240px 1fr auto;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .np-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .np-cover {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #2b1055, #0f172a);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .np-text {
+      min-width: 0;
+    }
+
+    .np-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-artist {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .player-center {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .ctrl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--neon-cyan);
+    }
+
+    .ctrl-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+    }
+
+    .ctrl-play {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      color: #050508;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .ctrl-play:hover {
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      color: #050508;
+      transform: scale(1.06);
+    }
+
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .time-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    input[type="range"].seek-bar {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].seek-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].seek-bar::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    input[type="range"].seek-bar::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: none;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    .bar-download {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* =====================================================================
+       АДАПТИВ ДЛЯ ПЛАНШЕТОВ И СМАРТФОНОВ
+       ===================================================================== */
+    @media (max-width: 760px) {
+      .hero {
+        padding: 28px 22px;
+      }
+
+      .player-inner {
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+      }
+
+      .player-center {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 24px 14px 28px;
+      }
+
+      .track-card {
+        grid-template-columns: 64px 1fr;
+        gap: 14px;
+      }
+
+      .cover-wrap {
+        width: 64px;
+        height: 64px;
+      }
+
+      .cover-overlay {
+        opacity: 1;
+        background: rgba(5, 5, 10, 0.22);
+      }
+
+      .track-card .download-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+
+      .bar-download span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Атмосферный анимированный фон -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Небольшое всплывающее уведомление -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="container">
+    <!-- EXPRESSIVE HERO-ШАПКА -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          LIVE ARCHIVE
+        </div>
+
+        <!-- Ссылка и подпись подставляются из константы TIKTOK_HANDLE в JS -->
+        <a id="tiktok-link" class="tiktok-btn" href="https://www.tiktok.com/@r2.harven" target="_blank" rel="noopener noreferrer">
+          <svg class="tiktok-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+          <span>TikTok:</span>
+    /* EXPRESSIVE HERO-ШАПКА */
+    <header class="hero">
+      <!-- Аватарка (подставляется из константы AVATAR_IMAGE в JS) -->
+      <div class="avatar-ring">
+        <img id="avatar-img" class="avatar-img" src="1000011866.webp" alt="Аватар DISPATCH" onerror="this.src='https://placehold.co/240x240/0b0b12/ffffff?text=DSP';" />
+      </div>
+
+      <h1 class="logo">DISPATCH</h1>
+      <p class="hero-desc">Архив треков • Слушай и скачивай</p>
+
+      <!-- Кнопки соцсетей под именем (настраиваются в массиве SOCIAL_LINKS в JS) -->
+      <nav id="social-row" class="social-row" aria-label="Социальные сети"></nav>
+
+      <!-- Живой визуализатор эквалайзера -->
+      <div id="hero-viz" class="viz-card" title="Эквалайзер оживает при воспроизведении">
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+        <span class="viz-bar"></span>
+      </div>
+    </header>
+
+    <!-- СПИСОК ТРЕКОВ -->
+    <section aria-label="Список треков">
+      <div class="section-head">
+        <h2 class="section-title">Релизы</h2>
+        <span id="track-count" class="track-count">3 трека</span>
+      </div>
+
+      <div id="tracklist" class="tracklist"></div>
+    </section>
+  </main>
+
+  <!-- НИЖНИЙ ФИКСИРОВАННЫЙ ПЛЕЕР -->
+  <div class="player-bar" role="region" aria-label="Аудиоплеер">
+    <div class="player-inner">
+      <div class="np-box">
+        <div id="np-cover" class="np-cover cover-velvet"></div>
+        <div class="np-text">
+          <div id="np-title" class="np-title">Выбери трек</div>
+          <div id="np-artist" class="np-artist">DISPATCH</div>
+        </div>
+      </div>
+
+      <div class="player-center">
+        <div class="controls">
+          <button id="btn-prev" class="ctrl-btn" type="button" aria-label="Предыдущий трек">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+
+          <button id="btn-play" class="ctrl-btn ctrl-play" type="button" aria-label="Воспроизвести или пауза">
+            <svg id="bar-play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+
+          <button id="btn-next" class="ctrl-btn" type="button" aria-label="Следующий трек">
+            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+
+        <div class="seek-row">
+          <span id="time-current" class="time-label">0:00</span>
+          <input id="seek-bar" class="seek-bar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Перемотка трека" />
+          <span id="time-total" class="time-label">0:00</span>
+        </div>
+      </div>
+
+      <a id="bar-download" class="download-btn bar-download" href="#" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Скачать</span>
+      </a>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script>
+    /* =====================================================================
+       НАСТРОЙКИ ПРОЕКТА — МЕНЯЙ ЗДЕСЬ
+       ===================================================================== */
+
+    // 1) Путь к твоей аватарке (положи файл 1000011866.webp рядом с index.html)
+    const AVATAR_IMAGE = "1000011866.webp";
+
+    // 2) Ник в TikTok: когда поменяешь ник, просто обнови эту строку (можно с @ или без).
+    const TIKTOK_HANDLE = "@r2.harven";
+
+    // 3) Ссылки на соцсети под именем (меняй url на свои, лишние строки можно удалить)
+    const SOCIAL_LINKS = [
+      {
+        name: `TikTok (${TIKTOK_HANDLE})`,
+        url: `https://www.tiktok.com/@${TIKTOK_HANDLE.replace(/^@/, "")}`,
+        accent: "blue",
+        icon: '<path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>'
+      },
+      {
+        name: "Telegram",
+        url: "https://t.me/your_channel",
+        accent: "blue",
+        icon: '<path d="M21.9 4.6c.3-1.2-.5-1.7-1.5-1.3L2.7 10.1c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4 10.5-6.6c.5-.3.9-.1.6.2l-8.5 7.7-.3 4.6c.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3-14.2z"/>'
+      },
+      {
+        name: "SoundCloud",
+        url: "https://soundcloud.com/your_profile",
+        accent: "red",
+        icon: '<path d="M11.5 8.2v8.3h7.3a2.7 2.7 0 0 0 .3-5.4 4.1 4.1 0 0 0-7.6-2.9zm-2.1 1.4v6.9h1V9.6h-1zm-2 1.5v5.4h1v-5.4h-1zm-2 1.3v4.1h1v-4.1h-1zm-2 1v3.1h1v-3.1h-1z"/>'
+      },
+      {
+        name: "YouTube",
+        url: "https://youtube.com/@your_channel",
+        accent: "red",
+        icon: '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.9 3.1-5.9 3.1z"/>'
+      }
+    ];
+
+    // 4) Список треков:
+    //    - audio: подставь реальную ссылку на MP3 (например "audio/sinking.mp3" или "https://.../song.mp3")
+    //    - coverImage: если появятся свои картинки-обложки, вставь путь (например "covers/velvet.jpg").
+    //                  Если оставить пустым "", будет использоваться красивая процедурная CSS-обложка из coverClass.
+    const TRACKS = [
+      {
+        id: 1,
+        title: "Sinking Into Velvet",
+        artist: "DISPATCH",
+        genre: "Dark Pop / Synth",
+        duration: "3:18",
+        audio: "Sinking_Into_Velvet.mp3",
+        coverClass: "cover-velvet",
+        coverImage: ""
+      },
+      {
+        id: 2,
+        title: "Burn the Brakes",
+        artist: "DISPATCH",
+        genre: "Heavy Bass / Phonk",
+        duration: "2:54",
+    // Подставляем аватарку и рендерим кнопки соцсетей
+    const avatarEl = document.getElementById("avatar-img");
+    if (avatarEl && AVATAR_IMAGE) {
+      avatarEl.src = AVATAR_IMAGE;
+    }
+
+    const socialRowEl = document.getElementById("social-row");
+    if (socialRowEl) {
+      socialRowEl.innerHTML = SOCIAL_LINKS.map((item) => `
+        <a class="social-btn ${item.accent === "red" ? "social-red" : ""}" href="${item.url}" target="_blank" rel="noopener noreferrer">
+          <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">${item.icon}</svg>
+          <span>${item.name}</span>
+        </a>
+      `).join("");
+    }
+    ];
+
+    /* =====================================================================
+       ИНИЦИАЛИЗАЦИЯ И ЛОГИКА ПЛЕЕРА
+       ===================================================================== */
+
+    // Подставляем TikTok-ссылку из константы
+    const cleanHandle = TIKTOK_HANDLE.replace(/^@/, "");
+    document.getElementById("tiktok-handle").textContent = `@${cleanHandle}`;
+    document.getElementById("tiktok-link").href = `https://www.tiktok.com/@${cleanHandle}`;
+
+    // DOM-элементы
+    const tracklistEl = document.getElementById("tracklist");
+    const trackCountEl = document.getElementById("track-count");
+    const audio = document.getElementById("audio");
+    const heroViz = document.getElementById("hero-viz");
+
+    const npCover = document.getElementById("np-cover");
+    const npTitle = document.getElementById("np-title");
+    const npArtist = document.getElementById("np-artist");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnPlay = document.getElementById("btn-play");
+    const btnNext = document.getElementById("btn-next");
+    const barPlayIcon = document.getElementById("bar-play-icon");
+    const barDownload = document.getElementById("bar-download");
+
+    const seekBar = document.getElementById("seek-bar");
+    const timeCurrent = document.getElementById("time-current");
+    const timeTotal = document.getElementById("time-total");
+    const toastEl = document.getElementById("toast");
+
+    let currentIndex = -1;
+    let isSeeking = false;
+    let toastTimer = null;
+
+    const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+    const ICON_PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function pluralTracks(n) {
+      if (n % 10 === 1 && n % 100 !== 11) return `${n} трек`;
+      if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return `${n} трека`;
+      return `${n} треков`;
+    }
+
+    // Отрисовка карточек треков
+    function renderTracks() {
+      trackCountEl.textContent = pluralTracks(TRACKS.length);
+      tracklistEl.innerHTML = "";
+
+      TRACKS.forEach((track, idx) => {
+        const card = document.createElement("article");
+        card.className = "track-card" + (idx === currentIndex ? " active" : "");
+        card.dataset.index = idx;
+
+        const isPlayingThis = idx === currentIndex && !audio.paused;
+        const coverStyle = track.coverImage
+          ? `style="background-image: url('${track.coverImage}');"`
+          : "";
+
+        card.innerHTML = `
+          <div class="cover-wrap" data-play="${idx}" title="Слушать ${track.title}">
+            <div class="cover-art ${track.coverClass}" ${coverStyle}></div>
+            <div class="cover-overlay">
+              <button class="play-circle" type="button" aria-label="Воспроизвести ${track.title}">
+                <svg viewBox="0 0 24 24">${isPlayingThis ? ICON_PAUSE : ICON_PLAY}</svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="track-info">
+            <div class="track-title">${track.title}</div>
+            <div class="track-meta">
+              <span class="genre-tag">${track.genre}</span>
+              <span class="track-duration">${track.duration}</span>
+            </div>
+          </div>
+
+          <a class="download-btn" href="${track.audio}" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Скачать
+          </a>
+        `;
+
+        card.querySelector(".cover-wrap").addEventListener("click", () => toggleTrack(idx));
+        tracklistEl.appendChild(card);
+      });
+    }
+
+    // Обновление UI при смене состояния (play / pause / track)
+    function updateUI() {
+      const playing = !audio.paused && currentIndex !== -1;
+
+      heroViz.classList.toggle("playing", playing);
+      barPlayIcon.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+
+      document.querySelectorAll(".track-card").forEach((card, idx) => {
+        const isCurrent = idx === currentIndex;
+        card.classList.toggle("active", isCurrent);
+        const svg = card.querySelector(".play-circle svg");
+        if (svg) {
+          svg.innerHTML = isCurrent && playing ? ICON_PAUSE : ICON_PLAY;
+        }
+      });
+
+      if (currentIndex !== -1) {
+        const t = TRACKS[currentIndex];
+        npTitle.textContent = t.title;
+        npArtist.textContent = t.artist;
+        barDownload.href = t.audio;
+        barDownload.setAttribute("download", "");
+
+        npCover.className = "np-cover " + t.coverClass;
+        npCover.style.backgroundImage = t.coverImage ? `url('${t.coverImage}')` : "";
+      }
+    }
+
+    function loadAndPlay(idx) {
+      currentIndex = idx;
+      const track = TRACKS[idx];
+      audio.src = track.audio;
+      timeTotal.textContent = track.duration;
+      audio.play().catch(() => {
+        showToast(`Файл «${track.audio}» не найден — положи MP3 рядом с index.html или укажи ссылку в TRACKS.`);
+      });
+      updateUI();
+    }
+
+    function toggleTrack(idx) {
+      if (idx === currentIndex) {
+        if (audio.paused) {
+          audio.play().catch(() => {
+            showToast(`Файл «${TRACKS[idx].audio}» не найден — проверь путь в TRACKS.`);
+          });
+        } else {
+          audio.pause();
+        }
+        return;
+      }
+      loadAndPlay(idx);
+    }
+
+    // Кнопки нижнего плеера
+    btnPlay.addEventListener("click", () => {
+      if (currentIndex === -1) {
+        loadAndPlay(0);
+      } else if (!audio.paused) {
+        audio.pause();
+      } else {
+        audio.play().catch(() => {
+          showToast(`Файл «${TRACKS[currentIndex].audio}» не найден — проверь путь в TRACKS.`);
+        });
+      }
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (TRACKS.length === 0) return;
+      const nextIdx = currentIndex <= 0 ? TRACKS.length - 1 : currentIndex - 1;
+      loadAndPlay(nextIdx);
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (TRACKS.length === 0) return;
+      const nextIdx = currentIndex === -1 ? 0 : (currentIndex + 1) % TRACKS.length;
+      loadAndPlay(nextIdx);
+    });
+
+    // События <audio>
+    audio.addEventListener("play", updateUI);
+    audio.addEventListener("pause", updateUI);
+    audio.addEventListener("ended", () => {
+      const nextIdx = (currentIndex + 1) % TRACKS.length;
+      loadAndPlay(nextIdx);
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(audio.duration)) {
+        timeTotal.textContent = formatTime(audio.duration);
+      }
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (isSeeking || !Number.isFinite(audio.duration)) return;
+      timeCurrent.textContent = formatTime(audio.currentTime);
+      seekBar.value = (audio.currentTime / audio.duration) * 100;
+    });
+
+    // Плавная перемотка
+    seekBar.addEventListener("input", () => {
+      isSeeking = true;
+      if (Number.isFinite(audio.duration)) {
+        timeCurrent.textContent = formatTime((seekBar.value / 100) * audio.duration);
+      }
+    });
+
+    seekBar.addEventListener("change", () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
+
+    // Старт
+    renderTracks();
+    updateUI();
+  </script>
+</body>
+</html>
