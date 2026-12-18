@@ -118,7 +118,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin-bottom: 42px;
+      margin-bottom: 28px;
     }
 
     .avatar-wrap {
@@ -237,6 +237,110 @@
     @keyframes eqBounce {
       0%, 100% { height: 5px; }
       50% { height: 22px; }
+    }
+
+    /* Горизонтальный рекламный банер (фото / видео) */
+    .ad-section {
+      margin-bottom: 34px;
+    }
+
+    .ad-banner {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 4.2;
+      min-height: 112px;
+      max-height: 190px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .ad-banner:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .ad-banner img,
+    .ad-banner video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ad-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: rgba(5, 5, 8, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    .ad-mute-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 4;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(5, 5, 8, 0.76);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .ad-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px;
+      text-align: center;
+      background:
+        linear-gradient(120deg, rgba(255, 42, 95, 0.08), rgba(37, 99, 235, 0.08)),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.02) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+    }
+
+    .ad-placeholder-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .ad-placeholder-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
     }
 
     /* Заголовок секции и список треков */
@@ -462,6 +566,10 @@
       .container {
         padding-top: 64px;
       }
+      .ad-banner {
+        aspect-ratio: 16 / 7;
+        max-height: 170px;
+      }
       .track {
         grid-template-columns: auto 48px 1fr;
       }
@@ -513,6 +621,11 @@
       </div>
     </header>
 
+    <!-- Горизонтальный банер рекламы (фото / видео) -->
+    <section class="ad-section" aria-label="Advertisement">
+      <div id="ad-slot"></div>
+    </section>
+
     <div class="section-header">
       <div id="section-title" class="section-title">Tracks</div>
       <div id="track-count" class="track-count"></div>
@@ -556,7 +669,18 @@
       { label: "YouTube", url: "https://youtube.com/" }
     ];
 
-    const TRACKS = [
+    // Рекламный банер:
+    // type: "placeholder" | "image" | "video"
+    const AD_BANNER = {
+      enabled: true,
+      type: "placeholder",
+      src: "ads/banner.mp4", // или "ads/banner.webp" / "ads/banner.jpg"
+      poster: "", // опционально превью для видео
+      href: "", // ссылка при клике (если пусто — без перехода)
+      alt: "DISPATCH promo banner"
+    };
+
+const TRACKS = [
       {
         id: 1,
         title: "Sinking Into Velvet",
@@ -591,7 +715,7 @@
       }
     ];
 
-    // ===== ПЕРЕВОДЫ (EN по умолчанию / RU) =====
+  // ===== ПЕРЕВОДЫ (EN по умолчанию / RU) =====
     const I18N = {
       en: {
         pageTitle: "DISPATCH — Music Archive",
@@ -605,6 +729,11 @@
         seekLabel: "Seek track",
         playPauseLabel: "Play or pause",
         trackError: "Track file not found. Check the path in audio/.",
+        adBadge: "Ad",
+        adPlaceholderTitle: "Horizontal Ad Slot",
+        adPlaceholderSub: "Photo or video banner (16:4)",
+        mute: "Sound off",
+        unmute: "Sound on",
         count: (n) => `${n} ${n === 1 ? "track" : "tracks"}`
       },
       ru: {
@@ -619,6 +748,11 @@
         seekLabel: "Перемотка трека",
         playPauseLabel: "Воспроизвести или поставить на паузу",
         trackError: "Файл трека не найден. Проверь путь в папке audio/.",
+        adBadge: "Реклама",
+        adPlaceholderTitle: "Место под горизонтальный банер",
+        adPlaceholderSub: "Фото или видео реклама (16:4)",
+        mute: "Выкл. звук",
+        unmute: "Вкл. звук",
         count: (n) => `${n} ${n === 1 ? "трек" : n >= 2 && n <= 4 ? "трека" : "треков"}`
       }
     };
@@ -630,6 +764,7 @@
 
     const audio = document.getElementById("audio");
     const socialsEl = document.getElementById("socials");
+    const adSlotEl = document.getElementById("ad-slot");
     const tracklistEl = document.getElementById("tracklist");
     const equalizerEl = document.getElementById("equalizer");
     const barPlay = document.getElementById("bar-play");
@@ -661,6 +796,65 @@
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function renderAdBanner() {
+      if (!AD_BANNER.enabled) {
+        adSlotEl.innerHTML = "";
+        return;
+      }
+
+      const wrapper = document.createElement(AD_BANNER.href ? "a" : "div");
+      wrapper.className = "ad-banner";
+      if (AD_BANNER.href) {
+        wrapper.href = AD_BANNER.href;
+        wrapper.target = "_blank";
+        wrapper.rel = "noopener noreferrer";
+      }
+
+      const badge = document.createElement("span");
+      badge.className = "ad-badge";
+      badge.textContent = t("adBadge");
+      wrapper.appendChild(badge);
+
+      if (AD_BANNER.type === "image" && AD_BANNER.src) {
+        const img = document.createElement("img");
+        img.src = AD_BANNER.src;
+        img.alt = AD_BANNER.alt || t("adBadge");
+        wrapper.appendChild(img);
+      } else if (AD_BANNER.type === "video" && AD_BANNER.src) {
+        const video = document.createElement("video");
+        video.src = AD_BANNER.src;
+        if (AD_BANNER.poster) video.poster = AD_BANNER.poster;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        wrapper.appendChild(video);
+
+        const muteBtn = document.createElement("button");
+        muteBtn.type = "button";
+        muteBtn.className = "ad-mute-btn";
+        muteBtn.textContent = t("unmute");
+        muteBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          video.muted = !video.muted;
+          muteBtn.textContent = video.muted ? t("unmute") : t("mute");
+        });
+        wrapper.appendChild(muteBtn);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "ad-placeholder";
+        ph.innerHTML = `
+          <div class="ad-placeholder-title">${t("adPlaceholderTitle")}</div>
+          <div class="ad-placeholder-sub">${t("adPlaceholderSub")}</div>
+        `;
+        wrapper.appendChild(ph);
+      }
+
+      adSlotEl.innerHTML = "";
+      adSlotEl.appendChild(wrapper);
     }
 
     function renderSocials() {
@@ -727,6 +921,7 @@
         npTitle.textContent = t("selectTrack");
       }
 
+      renderAdBanner();
       renderTracks();
     }
 
