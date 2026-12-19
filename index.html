@@ -663,7 +663,7 @@
     const TIKTOK_HANDLE = "@r2.harven";
 
     const SOCIAL_LINKS = [
-      { label: `TikTok ${TIKTOK_HANDLE}`, url: `https://www.tiktok.com/${TIKTOK_HANDLE}` },
+      { label: "TikTok", url: `https://www.tiktok.com/${TIKTOK_HANDLE}` },
       { label: "Telegram", url: "https://t.me/" },
       { label: "SoundCloud", url: "https://soundcloud.com/" },
       { label: "YouTube", url: "https://youtube.com/" }
@@ -673,9 +673,9 @@
     // type: "placeholder" | "image" | "video"
     const AD_BANNER = {
       enabled: true,
-      type: "photo",
-      src: "", // или "ads/banner.webp" / "ads/banner.jpg"
-      poster: "ads/poster.jpg", // опционально превью для видео
+      type: "image",
+      src: "ads/poster.jpg", // или "ads/banner.webp" / "ads/banner.jpg"
+      poster: "", // опционально превью для видео
       href: "", // ссылка при клике (если пусто — без перехода)
       alt: "DISPATCH promo banner"
     };
