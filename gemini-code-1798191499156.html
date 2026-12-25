@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISPATCH — Official Music Archive</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #131622;
+      --surface-2: #181c2b;
+      --text: #f3f5ff;
+      --muted: #939bb5;
+      --border: rgba(155, 165, 215, 0.16);
+      --accent-a: #4da6ff;
+      --accent-b: #9b5cff;
+      --accent-c: #ff5ca8;
+      --cyan: #2de2e6;
+      --player-h: 112px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(var(--player-h) + 28px);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      background: radial-gradient(circle at 50% 60px, rgba(155, 92, 255, 0.22), transparent 55%),
+                  var(--bg);
+    }
+
+    /* Шапка с сеткой */
+    .hero {
+      position: relative;
+      padding: 22px 16px 18px;
+      text-align: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
+      pointer-events: none;
+    }
+
+    .lang-switch {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      float: right;
+      background: rgba(19, 22, 34, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+    }
+
+    .avatar-ring {
+      position: relative;
+      z-index: 2;
+      width: 96px;
+      height: 96px;
+      margin: 18px auto 12px;
+      padding: 3px;
+      border-radius: 50%;
+      background: conic-gradient(from 120deg, var(--accent-a), var(--accent-b), var(--accent-c), var(--accent-a));
+      box-shadow: 0 0 28px rgba(155, 92, 255, 0.35);
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #10131e;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 20px;
+      overflow: hidden;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      position: relative;
+      z-index: 2;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #7cc6ff, #c58bff, #ff8ac2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .socials {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .social-chip {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(19, 22, 34, 0.78);
+      border: 1px solid rgba(155, 92, 255, 0.45);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .social-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--cyan);
+    }
+
+    /* Вкладки */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 10px 12px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active { color: #fff; }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent-a), var(--accent-b), var(--accent-c));
+    }
+
+    /* Контент */
+    .content { padding: 14px 14px 0; }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: var(--accent-b); }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+
+    .track-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .track-card.active {
+      background: linear-gradient(135deg, rgba(77, 166, 255, 0.14), rgba(155, 92, 255, 0.16));
+      border-color: rgba(197, 139, 255, 0.85);
+      box-shadow: 0 0 20px rgba(155, 92, 255, 0.22);
+    }
+
+    .play-mini {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: #0b0d14;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      display: grid;
+      place-items: center;
+    }
+
+    .dsp-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background: rgba(155, 92, 255, 0.16);
+      border: 1px solid rgba(155, 92, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #d6c2ff;
+      overflow: hidden;
+    }
+
+    .dsp-badge img { width: 100%; height: 100%; object-fit: cover; }
+
+    .track-meta { min-width: 0; flex: 1; }
+    .track-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .wave {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      height: 18px;
+      margin-right: 4px;
+    }
+
+    .track-card.playing .wave { display: flex; }
+
+    .wave span {
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: linear-gradient(to top, var(--accent-a), var(--accent-c));
+      animation: eq 0.9s infinite ease-in-out;
+    }
+
+    .wave span:nth-child(2) { animation-delay: 0.15s; }
+    .wave span:nth-child(3) { animation-delay: 0.3s; }
+    .wave span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eq {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .fav-btn.active { color: var(--accent-c); }
+    .duration { font-size: 12px; color: var(--muted); min-width: 34px; text-align: right; }
+
+    /* Тонкая рекламная полоска между карточками */
+    .ad-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      background: linear-gradient(90deg, rgba(45, 226, 230, 0.1), rgba(155, 92, 255, 0.14));
+      border: 1px solid rgba(45, 226, 230, 0.3);
+      transition: opacity 0.25s ease;
+    }
+
+    .ad-strip.fade { opacity: 0; }
+
+    .ad-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(45, 226, 230, 0.2);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .ad-copy {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ad-cta { font-size: 11px; color: var(--cyan); font-weight: 700; flex-shrink: 0; }
+
+    .info-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Нижний плеер */
+    .player {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: rgba(14, 17, 28, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .progress-wrap {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-a), var(--accent-b), var(--accent-c));
+    }
+
+    .player-body { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-now {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-actions { display: flex; gap: 8px; align-items: center; }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ctl-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .ctl-main {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      color: #0b0d14;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+    }
+
+    .time-txt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .seek { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+
+    .dl-btn {
+      text-decoration: none;
+      background: var(--cyan);
+      color: #071016;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="lang-switch">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn active" data-lang="ru">RU</button>
+      </div>
+
+      <div class="avatar-ring">
+        <div class="avatar-inner">DSP</div>
+      </div>
+
+      <h1 class="brand-title">DISPATCH</h1>
+      <p class="brand-sub" id="heroSub">Официальный архив треков — слушай онлайн и скачивай</p>
+
+      <div class="socials">
+        <a class="social-chip" href="https://tiktok.com/@dispatch_music" target="_blank" rel="noopener">TikTok</a>
+        <a class="social-chip" href="https://t.me/dispatch_music_bot" target="_blank" rel="noopener">Telegram</a>
+        <a class="social-chip" href="https://soundcloud.com" target="_blank" rel="noopener">SoundCloud</a>
+        <a class="social-chip" href="https://youtube.com" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="tracks">Tracks</button>
+      <button class="tab-btn" data-tab="favorites">Favorites</button>
+      <button class="tab-btn" data-tab="playlists">Playlists</button>
+      <button class="tab-btn" data-tab="search">Search</button>
+      <button class="tab-btn" data-tab="profile">Profile</button>
+    </nav>
+
+    <main class="content">
+      <input id="searchInput" class="search-box" type="search" placeholder="Поиск по треку, автору или жанру..." style="display:none;" />
+      <div id="view" class="list"></div>
+    </main>
+  </div>
+
+  <footer class="player">
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="player-body">
+      <div class="player-top">
+        <div class="player-now" id="playerNow">Выбери трек из архива</div>
+        <div class="player-actions">
+          <button class="icon-btn" id="muteBtn" title="Mute">🔊</button>
+          <button class="icon-btn" id="shareBtn" title="Share">🔗</button>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button class="ctl-btn" id="prevBtn">⏮</button>
+        <button class="ctl-main" id="mainPlayBtn">▶</button>
+        <button class="ctl-btn" id="nextBtn">⏭</button>
+        <span class="time-txt" id="curTime">0:00</span>
+        <input class="seek" id="seekBar" type="range" min="0" max="100" value="0" step="0.1" />
+        <span class="time-txt" id="durTime">0:00</span>
+        <a class="dl-btn" id="dlBtn" href="#" download>Скачать трек</a>
+      </div>
+    </div>
+  </footer>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script>
+    // Замени пути в audio/ на свои реальные файлы в репозитории
+    const TRACKS = [
+      { id: "sinking-into-velvet", title: "Sinking Into Velvet", artist: "DISPATCH", genre: "Dark Pop / Synth", file: "./audio/sinking-into-velvet.mp3", duration: "2:41" },
+      { id: "burn-the-brakes", title: "Burn the Brakes", artist: "DISPATCH", genre: "Heavy Bass / Phonk", file: "./audio/burn-the-brakes.mp3", duration: "2:14" },
+      { id: "always-your-ground", title: "Always Your Ground", artist: "DISPATCH", genre: "Bedroom Pop / Synth-Ballad", file: "./audio/always-your-ground.mp3", duration: "2:46" },
+      { id: "pixels-on-my-skin", title: "Pixels On My Skin", artist: "DISPATCH", genre: "Hyperpop / Electro", file: "./audio/pixels-on-my-skin.mp3", duration: "2:08" },
+      { id: "teeth-and-concrete", title: "Teeth and Concrete", artist: "DISPATCH", genre: "Industrial Trap / Cyber pop", file: "./audio/teeth-and-concrete.mp3", duration: "2:25" },
+      { id: "abrakadabra", title: "Abrakadabra", artist: "ToFik DJ", genre: "Hip-Hop / Rap", file: "./audio/abrakadabra.mp3", duration: "2:32" }
+    ];
+
+    const ADS = [
+      { id: "ad_tg", text: "Telegram-канал DISPATCH — свежие паки для эдитов", cta: "Открыть", url: "https://t.me/dispatch_music_bot" },
+      { id: "ad_slot", text: "Рекламное место в каталоге — заявки в ЛС", cta: "Купить", url: "https://t.me/dispatch_music_bot" },
+      { id: "ad_tt", text: "TikTok челлендж #dispatch — отмечай звук в роликах", cta: "Смотреть", url: "https://tiktok.com/@dispatch_music" }
+    ];
+
+    const AD_EVERY = 3; // тонкая полоска после каждых N карточек (для теста; поставь 6–8, когда треков станет больше)
+
+    const state = {
+      tab: "tracks",
+      lang: "ru",
+      query: "",
+      currentIndex: -1,
+      favorites: JSON.parse(localStorage.getItem("dsp_favs") || "[]"),
+      adIndex: 0
+    };
+
+    const audio = document.getElementById("audio");
+    const view = document.getElementById("view");
+    const searchInput = document.getElementById("searchInput");
+
+    const fmt = (s) => {
+      if (!Number.isFinite(s) || s < 0) return "0:00";
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60).toString().padStart(2, "0");
+      return `${m}:${sec}`;
+    };
+
+    const saveFavs = () => localStorage.setItem("dsp_favs", JSON.stringify(state.favorites));
+
+    function trackEvent(name, params = {}) {
+      if (typeof gtag === "function") gtag("event", name, params);
+    }
+
+    function createAdStrip(slotName) {
+      const ad = ADS[state.adIndex % ADS.length];
+      const a = document.createElement("a");
+      a.className = "ad-strip";
+      a.href = ad.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.dataset.slot = slotName;
+      a.dataset.adId = ad.id;
+      a.innerHTML = `<span class="ad-tag">AD</span><span class="ad-copy">${ad.text}</span><span class="ad-cta">${ad.cta} →</span>`;
+      a.addEventListener("click", () => trackEvent("ad_click", { slot: slotName, ad_id: ad.id }));
+      return a;
+    }
+
+    function render() {
+      const isSearch = state.tab === "search";
+      searchInput.style.display = isSearch ? "block" : "none";
+
+      let list = TRACKS.map((t, i) => ({ ...t, index: i }));
+      if (state.tab === "favorites") list = list.filter((t) => state.favorites.includes(t.id));
+      if (isSearch && state.query.trim()) {
+        const q = state.query.toLowerCase();
+        list = list.filter((t) => `${t.title} ${t.artist} ${t.genre}`.toLowerCase().includes(q));
+      }
+
+      view.innerHTML = "";
+
+      if (state.tab === "playlists") {
+        view.innerHTML = `<div class="info-box"><strong>Anime Edits Pack</strong><br>Подборка треков с резким дропом для монтажа: Burn the Brakes, Abrakadabra, Pixels On My Skin.</div>`;
+        return;
+      }
+
+      if (state.tab === "profile") {
+        view.innerHTML = `<div class="info-box"><strong>DISPATCH Archive</strong><br>Избранных треков: ${state.favorites.length}<br>Формат: MP3 для прямого скачивания и монтажа.</div>`;
+        return;
+      }
+
+      if (!list.length) {
+        view.innerHTML = `<div class="info-box">Ничего не найдено.</div>`;
+        return;
+      }
+
+      list.forEach((track, idx) => {
+        const isCurrent = state.currentIndex === track.index;
+        const isPlaying = isCurrent && !audio.paused;
+        const isFav = state.favorites.includes(track.id);
+
+        const card = document.createElement("div");
+        card.className = `track-card ${isCurrent ? "active" : ""} ${isPlaying ? "playing" : ""}`;
+        card.innerHTML = `
+          <button class="play-mini" aria-label="Play">${isPlaying ? "❚❚" : "▶"}</button>
+          <div class="dsp-badge">DSP</div>
+          <div class="track-meta">
+            <div class="track-title">${track.title}</div>
+            <div class="track-sub">${track.artist} • ${track.genre}</div>
+          </div>
+          <div class="wave"><span></span><span></span><span></span><span></span></div>
+          <button class="fav-btn ${isFav ? "active" : ""}" title="Favorite">${isFav ? "♥" : "♡"}</button>
+          <span class="duration">${track.duration}</span>
+        `;
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".fav-btn")) return;
+          if (state.currentIndex === track.index) {
+            audio.paused ? audio.play().catch(() => {}) : audio.pause();
+          } else {
+            loadTrack(track.index, true);
+          }
+        });
+
+        card.querySelector(".fav-btn").addEventListener("click", () => {
+          const pos = state.favorites.indexOf(track.id);
+          if (pos >= 0) state.favorites.splice(pos, 1);
+          else state.favorites.push(track.id);
+          saveFavs();
+          render();
+        });
+
+        view.appendChild(card);
+
+        if ((idx + 1) % AD_EVERY === 0 && idx < list.length - 1) {
+          view.appendChild(createAdStrip(`inline_${Math.floor((idx + 1) / AD_EVERY)}`));
+        }
+      });
+    }
+
+    function loadTrack(index, autoplay = false) {
+      if (index < 0 || index >= TRACKS.length) return;
+      state.currentIndex = index;
+      const t = TRACKS[index];
+      audio.src = t.file;
+      document.getElementById("playerNow").textContent = `${t.title} — ${t.artist}`;
+      document.getElementById("dlBtn").href = t.file;
+      document.getElementById("dlBtn").setAttribute("download", `${t.id}.mp3`);
+      trackEvent("track_select", { track_id: t.id });
+      if (autoplay) audio.play().catch(() => {});
+      render();
+    }
+
+    // Ротация тонких рекламных полосок каждые 3 сек
+    let adPaused = false;
+    setInterval(() => {
+      if (adPaused) return;
+      state.adIndex = (state.adIndex + 1) % ADS.length;
+      const strips = document.querySelectorAll(".ad-strip");
+      strips.forEach((strip) => {
+        const ad = ADS[state.adIndex];
+        strip.classList.add("fade");
+        setTimeout(() => {
+          strip.href = ad.url;
+          strip.dataset.adId = ad.id;
+          strip.querySelector(".ad-copy").textContent = ad.text;
+          strip.querySelector(".ad-cta").textContent = `${ad.cta} →`;
+          strip.classList.remove("fade");
+        }, 180);
+      });
+    }, 3000);
+
+    view.addEventListener("pointerenter", (e) => { if (e.target.closest(".ad-strip")) adPaused = true; }, true);
+    view.addEventListener("pointerleave", (e) => { if (e.target.closest(".ad-strip")) adPaused = false; }, true);
+
+    // Управление плеером
+    const mainPlayBtn = document.getElementById("mainPlayBtn");
+    mainPlayBtn.addEventListener("click", () => {
+      if (state.currentIndex === -1) return loadTrack(0, true);
+      audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      const next = (state.currentIndex - 1 + TRACKS.length) % TRACKS.length;
+      loadTrack(next, true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const next = (state.currentIndex + 1) % TRACKS.length;
+      loadTrack(next, true);
+    });
+
+    audio.addEventListener("play", () => { mainPlayBtn.textContent = "❚❚"; render(); });
+    audio.addEventListener("pause", () => { mainPlayBtn.textContent = "▶"; render(); });
+    audio.addEventListener("ended", () => document.getElementById("nextBtn").click());
+
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("seekBar").value = pct;
+      document.getElementById("curTime").textContent = fmt(audio.currentTime);
+      document.getElementById("durTime").textContent = fmt(audio.duration);
+    });
+
+    document.getElementById("seekBar").addEventListener("input", (e) => {
+      if (!audio.duration) return;
+      audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
+    });
+
+    document.getElementById("progressWrap").addEventListener("click", (e) => {
+      if (!audio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", (e) => {
+      audio.muted = !audio.muted;
+      e.currentTarget.textContent = audio.muted ? "🔇" : "🔊";
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const t = TRACKS[state.currentIndex] || TRACKS[0];
+      const url = `${location.origin}${location.pathname}?track=${t.id}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("Ссылка на трек скопирована");
+      } catch {
+        prompt("Скопируй ссылку:", url);
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lang = btn.dataset.lang;
+        document.getElementById("heroSub").textContent =
+          state.lang === "en"
+            ? "Official track archive — stream online and download"
+            : "Официальный архив треков — слушай онлайн и скачивай";
+        document.getElementById("dlBtn").textContent =
+          state.lang === "en" ? "Download" : "Скачать трек";
+      });
+    });
+
+    audio.addEventListener("error", () => {
+      document.getElementById("playerNow").textContent = "Track file not found. Check the path in audio/.";
+    });
+
+    render();
+  </script>
+</body>
+</html>
